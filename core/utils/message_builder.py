@@ -69,7 +69,14 @@ class MessageBuilder:
     @staticmethod
     def _clean_dict(data: Dict[str, Any]) -> Dict[str, Any]:
         """从字典中移除 None 值"""
-        return {key: value for key, value in data.items() if value is not None}
+        def clean(value):
+            if isinstance(value, dict):
+                return {key: clean(item) for key, item in value.items() if item is not None}
+            if isinstance(value, list):
+                return [clean(item) for item in value]
+            return value
+
+        return clean(data)
 
     @staticmethod
     def _normalize_click_event(click_event: Dict[str, Any]) -> Dict[str, Any]:
